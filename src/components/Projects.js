@@ -1,130 +1,53 @@
-import React, { useEffect, useState } from "react";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
+import React, { useState } from "react";
+import { projects } from "../data";
+import { FilterTabs, SectionHead, TagList, publicUrl } from "./ui";
+
+const FILTERS = ["All", "Professional", "Academic", "Personal"];
+
+function Card({ p, i }) {
+  const [open, setOpen] = useState(false);
+  const spot = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+  const hasMore = p.features || p.role || p.repo;
+  return (
+    <article className="card project" data-reveal style={{ "--d": i % 3 }} onPointerMove={spot}>
+      <div className="thumb">
+        {p.image ? <img src={publicUrl(p.image)} alt="" loading="lazy" /> : <span className="mono">{p.title}</span>}
+        <span className="badge">{p.type}</span>
+      </div>
+      <h3>{p.title}</h3>
+      <p>{p.desc}</p>
+      <TagList tags={p.tags} />
+      {hasMore && (
+        <>
+          <button className="more" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? "Hide details" : "View details"}
+          </button>
+          <div className={`details ${open ? "open" : ""}`}>
+            <div>
+              {p.role && <p><b>My role:</b> {p.role}</p>}
+              {p.features && <ul className="points">{p.features.map((f) => <li key={f}>{f}</li>)}</ul>}
+              {p.repo && <a className="link" href={p.repo} target="_blank" rel="noopener noreferrer">View on GitHub →</a>}
+            </div>
+          </div>
+        </>
+      )}
+    </article>
+  );
+}
 
 export default function Projects() {
-  const [slidesToShow, setSlidesToShow] = useState(1);
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setSlidesToShow(1); // Always 1 card
-      setWindowWidth(window.innerWidth); // Track width for responsive styles
-    };
-
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const projects = [
-    { id: 1, title: "Medicine Recommendation System", image: "medicine.jpg" },
-    { id: 2, title: "Mental Health Chat Bot", image: "chatbot.jpg" },
-    { id: 3, title: "Portfolio", image: "portfolio.jpg" },
-    { id: 4, title: "TODO LIST", image: "todo.jpg" },
-  ];
-
-  const settings = {
-    dots: true,
-    infinite: true,
-    speed: 500,
-    slidesToShow,
-    slidesToScroll: 1,
-    centerMode: true,
-    centerPadding: "0px",
-    autoplay: true,
-    autoplaySpeed: 3000,
-    pauseOnHover: true,
-    pauseOnDotsHover: true,
-  };
-
-  // Responsive dynamic styles
-  const isMobile = windowWidth <= 768;
-  const styles = {
-    section: {
-      backgroundColor: "#1A2A44",
-      minHeight: "100vh",
-      paddingTop: isMobile ? "20px" : "120px",
-      paddingBottom: "40px",
-      width: "100%",
-      maxWidth: "100vw",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      boxSizing: "border-box",
-      overflowX: "hidden",
-    },
-    container: {
-      width: isMobile ? "95%" : "500px", // shrink for mobile
-      margin: "0 auto",
-      textAlign: "center",
-      padding: "0 10px",
-      flex: 1,
-      boxSizing: "border-box",
-    },
-    heading: {
-      fontSize: isMobile ? "1.8rem" : "2.5rem",
-      color: "white",
-      marginBottom: "5px",
-      marginTop: "0px",
-    },
-    subHeading: {
-      fontSize: isMobile ? "1rem" : "1.2rem",
-      color: "#ccc",
-      marginBottom: "30px",
-    },
-    card: {
-      background: "white",
-      borderRadius: "15px",
-      padding: isMobile ? "15px" : "20px",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center",
-      boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
-      margin: "0 auto",
-      width: "100%", // responsive full width inside container
-      maxWidth: isMobile ? "280px" : "400px", // shrink for mobile
-      marginTop: "20px",
-      minHeight: isMobile ? "auto" : "250px",
-    },
-    image: {
-      width: isMobile ? "90px" : "120px",
-      height: isMobile ? "90px" : "120px",
-      borderRadius: "50%",
-      objectFit: "cover",
-      border: "3px solid #ddd",
-      marginBottom: "15px",
-    },
-    title: {
-      fontSize: isMobile ? "1rem" : "1.2rem",
-      color: "#333",
-      textAlign: "center",
-      wordWrap: "break-word",
-    },
-  };
-
+  const [f, setF] = useState("All");
+  const list = projects.filter((p) => f === "All" || p.type === f);
   return (
-    <section style={styles.section}>
-      <div style={styles.container}>
-        <h1 style={styles.heading}>My Projects</h1>
-        <p style={styles.subHeading}>--- What I Did? ---</p>
-
-        <Slider {...settings}>
-          {projects.map((p) => (
-            <div key={p.id}>
-              <div style={styles.card}>
-                <img
-                  src={`${process.env.PUBLIC_URL}/${p.image}`}
-                  alt={p.title}
-                  style={styles.image}
-                />
-                <h3 style={styles.title}>{p.title}</h3>
-              </div>
-            </div>
-          ))}
-        </Slider>
+    <section id="projects" className="sec alt">
+      <div className="wrap">
+        <SectionHead kicker="Projects" title="Things I've built" />
+        <FilterTabs options={FILTERS} value={f} onChange={setF} label="Filter projects" />
+        <div className="grid3">{list.map((p, i) => <Card key={p.title} p={p} i={i} />)}</div>
       </div>
     </section>
   );

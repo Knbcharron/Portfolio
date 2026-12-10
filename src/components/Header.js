@@ -1,34 +1,35 @@
 import React, { useState } from "react";
-import { Link } from "react-scroll";
-import "./Header.css";
+import { profile } from "../data";
+import { useActiveSection, useScroll } from "../hooks";
 
-function Header() {
-  const [menuOpen, setMenuOpen] = useState(false);
+export const NAV = [
+  ["home", "Home"], ["about", "About"], ["skills", "Skills"],
+  ["experience", "Experience"], ["projects", "Projects"], ["contact", "Contact"],
+];
 
-  const toggleMenu = () => setMenuOpen(!menuOpen);
-
+export default function Header() {
+  const [open, setOpen] = useState(false);
+  const { progress, scrolled } = useScroll();
+  const active = useActiveSection(NAV.map(([id]) => id));
   return (
-    <header className="header">
-      <div className="header-left">
-        <h1 className="site-name">K N B CHARRON</h1>
-      </div>
-      <div className="header-right">
-        {/* Hamburger icon for mobile */}
-        <div className="hamburger" onClick={toggleMenu}>
-          &#9776;
-        </div>
-
-        {/* Nav links - show on desktop or when menuOpen on mobile */}
-        <nav className={`nav-links ${menuOpen ? "open" : ""}`}>
-          <Link onClick={() => setMenuOpen(false)} to="home" smooth={true} duration={500}>Home</Link>
-          <Link onClick={() => setMenuOpen(false)} to="about" smooth={true} duration={500}>About</Link>
-          <Link onClick={() => setMenuOpen(false)} to="skills" smooth={true} duration={500}>Skills</Link>
-          <Link onClick={() => setMenuOpen(false)} to="projects" smooth={true} duration={500}>Projects</Link>
-          <Link onClick={() => setMenuOpen(false)} to="contact" smooth={true} duration={500}>Contact</Link>
+    <header className={`header ${scrolled ? "scrolled" : ""}`}>
+      <div className="progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
+      <div className="header-inner">
+        <a href="#home" className="brand" aria-label={`${profile.name}, back to top`}>
+          <span className="brand-mark" aria-hidden="true">K</span>{profile.name}
+        </a>
+        <button className="menu-btn" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>
+          <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+          <span className="bars" aria-hidden="true" />
+        </button>
+        <nav id="nav" className={`nav ${open ? "open" : ""}`} aria-label="Primary">
+          {NAV.map(([id, label]) => (
+            <a key={id} href={`#${id}`} onClick={() => setOpen(false)} aria-current={active === id ? "true" : undefined}>
+              {label}
+            </a>
+          ))}
         </nav>
       </div>
     </header>
   );
 }
-
-export default Header;

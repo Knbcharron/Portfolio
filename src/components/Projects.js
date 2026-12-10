@@ -13,7 +13,7 @@ function Card({ p, i }) {
   };
   const hasMore = p.features || p.role || p.repo;
   return (
-    <article className="card project" data-reveal style={{ "--d": i % 3 }} onPointerMove={spot}>
+    <article className="card project" style={{ "--d": i % 3 }} onPointerMove={spot}>
       <div className="thumb">
         {p.image ? <img src={publicUrl(p.image)} alt="" loading="lazy" /> : <span className="mono">{p.title}</span>}
         <span className="badge">{p.type}</span>
@@ -47,7 +47,7 @@ export default function Projects() {
       <div className="wrap">
         <SectionHead kicker="Projects" title="Things I've built" />
         <FilterTabs options={FILTERS} value={f} onChange={setF} label="Filter projects" />
-        <div className="grid3">{list.map((p, i) => <Card key={p.title} p={p} i={i} />)}</div>
+        <div className="grid3" data-reveal>{list.map((p, i) => <Card key={p.title} p={p} i={i} />)}</div>
       </div>
     </section>
   );
